@@ -95,6 +95,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line)
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>document.write('<script src="rates.js?t='+Date.now()+'"><\/script>')</script>
 </head>
 <body>
 <div class="app">
@@ -241,8 +242,8 @@ function ast(m){$("adst").textContent=m}
 function rates(){var oz=31.1035,C=CONFIG,g10,sk;
  if(C.manual&&C.mg>0&&C.ms>0){g10=+C.mg;sk=+C.ms}else{g10=M.gold/oz*10*M.fx*C.goldDuty+C.spreadG;sk=M.silver/oz*1000*M.fx*C.silverDuty+C.spreadS}
  return {g10:g10,sk:sk,pg:{g24:g10/10,g22:g10/10*.91673,g18:g10/10*.75025,s999:sk/1000,s925:sk/1000*.925}}}
-/* ===== DAILY RATES: edit these two numbers (gold 24K per 10 g, silver 999 per kg) ===== */
-var ANCHOR={gold24:128010,silver999:154300};
+/* ===== Daily rates come from rates.js (these are only the backup values) ===== */
+var ANCHOR=(window.SK_RATES&&+window.SK_RATES.gold24>0&&+window.SK_RATES.silver999>0)?window.SK_RATES:{gold24:128010,silver999:154300};
 var BASE={gold:3676.92,silver:43.62,fx:93.03};
 CONFIG.goldDuty=(ANCHOR.gold24-CONFIG.spreadG)/(BASE.gold/31.1035*10*BASE.fx);
 CONFIG.silverDuty=(ANCHOR.silver999-CONFIG.spreadS)/(BASE.silver/31.1035*1000*BASE.fx);
