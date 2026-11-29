@@ -26,3 +26,11 @@ Digits only, no commas. 22K, 18K and silver per 10 g are worked out automaticall
 ## Good to know
 - Live movement of the prices on the page is simulated around the two numbers above. It is not a market feed.
 - Needs internet for the 3D coins (three.js from cdnjs).
+
+## Automatic daily update from Goodreturns (optional)
+Files: `update_rates.py` (repository root) and `.github/workflows/update-rates.yml`.
+1. In your repository click **Add file > Create new file**, type `update_rates.py`, paste the file contents, commit.
+2. Create another new file named exactly `.github/workflows/update-rates.yml` (typing the slashes creates the folders), paste the contents, commit.
+3. Open the **Actions** tab, choose **Update daily rates**, click **Run workflow** to test. A green tick means it worked; open `rates.js` to see the new numbers.
+4. After that it runs by itself every day at 10:00 AM India time. If Goodreturns cannot be read, the old rates stay and the run shows a warning.
+You can still edit `rates.js` by hand at any time.
