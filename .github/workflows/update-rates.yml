@@ -1,7 +1,7 @@
 name: Update daily rates
 on:
   schedule:
-    - cron: "30 4 * * *"   # every day 5:00 AM India time
+    - cron: "30 4 * * *"   # every day 05:00 AM India time
   workflow_dispatch:        # lets you press "Run workflow" to test
 permissions:
   contents: write
