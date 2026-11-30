@@ -145,7 +145,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line)
   <div class="cta"><a class="c1" id="callb" href="#">Call now</a><a class="c2" id="wab" target="_blank" rel="noopener noreferrer" href="#"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.4L3 29l6.8-1.8c1.9 1 4 1.6 6.2 1.6 7.2 0 13-5.8 13-13S23.2 3 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4C5.7 19.9 5.1 18 5.1 16 5.1 9.9 10 5.1 16 5.1S26.9 9.9 26.9 16 22 26.6 16 26.6z"/><path fill="#fff" d="M22.3 19.1c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7.1-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.8-1.9-1.1-2.6-.3-.7-.6-.6-.8-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.1.8.4 1.5.6 2 .8.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.6-.4z"/></svg> WhatsApp</a></div>
   <p class="note">BIS hallmarked jewellery · Old gold exchange · Custom designs · Gold and silver coins and bars</p>
 </section>
-<p class="note">Reference: Goodreturns Meerut gold rate (29 Nov 2026) and IBJA silver benchmark (27 Nov 2026 close). They exclude GST and making charges, so please confirm the final rate with the shop. Second-by-second movement is indicative.</p>
+<p class="note"><span id="rdate">Gold rate source: Goodreturns Meerut.</span> They exclude GST and making charges, so please confirm the final rate with the shop. Second-by-second movement is indicative.</p>
 </div>
 
 <div class="lb" id="lb"><img id="lbi" alt=""><button id="lbp" aria-label="Previous">&#8249;</button><button id="lbn" aria-label="Next">&#8250;</button><button id="lbx" aria-label="Close">&#10005;</button><span id="lbc"></span></div>
@@ -303,6 +303,7 @@ setInterval(function(){simulateTick();render()},1000);window.addEventListener("r
  var q=qrcode(0,"M");q.addData(u);q.make();var el=document.querySelector(".qr");if(!el)return;
  var n=q.getModuleCount(),d="",r,c,s;for(r=0;r<n;r++){c=0;while(c<n){if(q.isDark(r,c)){s=c;while(c<n&&q.isDark(r,c))c++;d+="M"+s+" "+r+"h"+(c-s)+"v1h-"+(c-s)+"z"}else c++}}
  el.innerHTML='<svg viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#000" d="'+d+'"/></svg>'}catch(e){}})();
+(function(){try{var r=window.SK_RATES;if(r&&r.updated)document.getElementById("rdate").textContent="Gold rate: Goodreturns Meerut, checked "+r.updated+".";}catch(e){}})();
 </script>
 </body>
 </html>
