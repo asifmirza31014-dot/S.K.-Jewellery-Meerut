@@ -4,7 +4,7 @@ If anything looks wrong, the old rates are kept."""
 import datetime, html, re, sys, time, urllib.request
 
 GOLD_URL = "https://www.goodreturns.in/gold-rates/meerut.html"
-SILVER_URL = "https://www.goodreturns.in/silver-rates/meerut.html"
+SILVER_URL = "https://www.shriramfinance.in/silver-rate-in-meerut"
 UA = "Mozilla/5.0 (compatible; SKJewellersRates/1.0)"
 RATES_FILE = "rates.js"
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -42,11 +42,16 @@ def parse_gold(t):
     return None
 
 def parse_silver(t):
-    for p in (r"\b1\s*kg\s*₹\s*([\d,]+)", r"1000\s*(?:gram|gm|g)\w*\s*₹\s*([\d,]+)", r"₹\s*([\d,]+)\s*(?:/|per)\s*kg"):
+    for p in (r"1\s*kg silver price in Meerut is\s*₹\s*([\d,]+(?:\.\d+)?)", r"₹\s*([\d,]+(?:\.\d+)?)\*?\s*\(\s*1\s*kg\s*\)", r"\b1\s*kg\s*₹\s*([\d,]+(?:\.\d+)?)"):
         for m in re.finditer(p, t, re.I):
-            v = num(m.group(1))
+            v = int(float(m.group(1).replace(",", "")))
             if 50000 <= v <= 600000: return v
     return None
+
+def silver_date(t):
+    m = re.search(r"Updated on:?\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(20\d\d)", t)
+    if not m or m.group(2).lower() not in MONTHS: return None
+    return datetime.date(int(m.group(3)), MONTHS.index(m.group(2).lower()) + 1, int(m.group(1)))
 
 def current():
     s = open(RATES_FILE).read()
@@ -54,9 +59,9 @@ def current():
 
 def sane(new, old): return bool(new) and 0.7 * old <= new <= 1.3 * old
 
-def fresh(t):
+def fresh(t, d=None):
     """Reject an old saved copy of the page (page date more than 1 day behind today in India)."""
-    d = page_date(t)
+    d = d or page_date(t)
     today = datetime.datetime.now(IST).date()
     return d is None or (today - d).days <= 1
 
@@ -72,7 +77,7 @@ def main():
     try:
         t = fetch(SILVER_URL)
         v = parse_silver(t)
-        if fresh(t) and sane(v, s0): s = v
+        if fresh(t, silver_date(t)) and sane(v, s0): s = v
         else: problems.append("silver value not found or looks wrong: %s" % v)
     except Exception as e: problems.append("silver: %s" % e)
     print("gold24 %s -> %s | silver999 %s -> %s" % (g0, g, s0, s))
