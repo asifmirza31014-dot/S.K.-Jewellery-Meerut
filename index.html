@@ -150,7 +150,7 @@ textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line)
   <p class="note">BIS hallmarked jewellery · Old gold exchange · Custom designs · Gold and silver coins and bars</p>
 </section>
 <p class="note"><span id="rdate">Gold rate source: Goodreturns Meerut.</span> They exclude GST and making charges, so please confirm the final rate with the shop. Second-by-second movement is indicative.</p>
-<p class="note" style="text-align:center"><a href="#admin" style="color:inherit;opacity:.45;text-decoration:none">Owner login</a></p>
+<p class="note" style="text-align:center"><a href="#admin" style="color:inherit;opacity:.75;text-decoration:none;font-weight:600">🔒 Owner login</a></p>
 </div>
 
 <div class="lb" id="lb"><img id="lbi" alt=""><button id="lbp" aria-label="Previous">&#8249;</button><button id="lbn" aria-label="Next">&#8250;</button><button id="lbx" aria-label="Close">&#10005;</button><span id="lbc"></span></div>
@@ -249,12 +249,17 @@ function rates(){var oz=31.1035,C=CONFIG,g10,sk;
  if(C.manual&&C.mg>0&&C.ms>0){g10=+C.mg;sk=+C.ms}else{g10=M.gold/oz*10*M.fx*C.goldDuty+C.spreadG;sk=M.silver/oz*1000*M.fx*C.silverDuty+C.spreadS}
  return {g10:g10,sk:sk,pg:{g24:g10/10,g22:g10/10*.91673,g18:g10/10*.75025,s999:sk/1000,s925:sk/1000*.925}}}
 /* ===== Daily rates come from rates.js (these are only the backup values) ===== */
-var ANCHOR=(window.SK_RATES&&+window.SK_RATES.gold24>0&&+window.SK_RATES.silver999>0)?window.SK_RATES:{gold24:128010,silver999:154300};
+var ANCHOR={gold24:128010,silver999:154300};
 var BASE={gold:3676.92,silver:43.62,fx:93.03};
-CONFIG.goldDuty=(ANCHOR.gold24-CONFIG.spreadG)/(BASE.gold/31.1035*10*BASE.fx);
-CONFIG.silverDuty=(ANCHOR.silver999-CONFIG.spreadS)/(BASE.silver/31.1035*1000*BASE.fx);
+function isManual(){var m=window.DATA&&window.DATA.manual;return !!(m&&m.on&&+m.gold24>0&&+m.silver999>0)}
+function setAnchor(){var r=window.SK_RATES;
+ ANCHOR=isManual()?{gold24:+DATA.manual.gold24,silver999:+DATA.manual.silver999}:((r&&+r.gold24>0&&+r.silver999>0)?{gold24:+r.gold24,silver999:+r.silver999}:{gold24:128010,silver999:154300});
+ CONFIG.goldDuty=(ANCHOR.gold24-CONFIG.spreadG)/(BASE.gold/31.1035*10*BASE.fx);CONFIG.silverDuty=(ANCHOR.silver999-CONFIG.spreadS)/(BASE.silver/31.1035*1000*BASE.fx);
+ if(isManual()){M.gold=BASE.gold;M.silver=BASE.silver;M.fx=BASE.fx}OPEN=null;hist.g=[];hist.s=[];
+ var e=document.getElementById("rdate");if(e)e.textContent=isManual()?"Rates set by S.K. Jewellers"+(DATA.manual.at?", updated "+DATA.manual.at:"")+".":(r&&r.updated?"Gold rate: Goodreturns Meerut, checked "+r.updated+".":"Gold rate source: Goodreturns Meerut.")}
+setAnchor();
 function isSun(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})).getDay()==0}
-function simulateTick(){M.gold+=rnd(1.2)+(BASE.gold-M.gold)*.05;M.silver+=rnd(.03)+(BASE.silver-M.silver)*.05;M.fx+=rnd(.004)+(BASE.fx-M.fx)*.05}
+function simulateTick(){if(isManual())return;M.gold+=rnd(1.2)+(BASE.gold-M.gold)*.05;M.silver+=rnd(.03)+(BASE.silver-M.silver)*.05;M.fx+=rnd(.004)+(BASE.fx-M.fx)*.05}
 /* ===== 3D showpiece: spinning gold and silver coins + card tilt ===== */
 (function(){var cv=$("c3d");if(!cv)return;if(!window.THREE){cv.style.display="none";return}
  var T=THREE,rd;try{rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){cv.style.display="none";return}
@@ -313,7 +318,7 @@ $("lbp").onclick=function(){show(LBK-1)};$("lbn").onclick=function(){show(LBK+1)
 $("lb").addEventListener("click",function(e){if(e.target==$("lb"))$("lb").classList.remove("on")});
 var sx=0;$("lb").addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
 $("lb").addEventListener("touchend",function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(LBK+(d<0?1:-1))});
-applyData();fetch("site-data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){DATA=Object.assign(DATA,d);applyData()}).catch(function(){});
+applyData();fetch("site-data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){DATA=Object.assign(DATA,d);setAnchor();applyData()}).catch(function(){});
 for(var i=0;i<40;i++)simulateTick();OPEN=null;render();
 setInterval(function(){simulateTick();render()},1000);window.addEventListener("resize",draw);
 (function(){try{var r=window.SK_RATES;if(r&&r.updated)document.getElementById("rdate").textContent="Gold rate: Goodreturns Meerut, checked "+r.updated+".";}catch(e){}})();
@@ -341,10 +346,10 @@ function fld(id,l,v,t){return '<label>'+l+'</label>'+(t?'<textarea id="'+id+'" r
 function admView(){var has=localStorage.getItem("skadm"),x='<div style="display:flex;justify-content:space-between"><h3 style="margin:0">Owner panel</h3><button class="lnk" onclick="admClose()">Close</button></div>';
  if(!TOK&&!has)x+='<small>First time only: choose a username and password, and paste your GitHub token. Your password locks the token on this device.</small>'+fld("au","Username","")+'<label>Password (8+ characters)</label><input id="ap" type="password"><label>Repeat password</label><input id="ap2" type="password"><label>GitHub token</label><input id="at" type="password"><button class="pri" onclick="doSetup()">Save and continue</button>';
  else if(!TOK)x+=fld("au","Username","")+'<label>Password</label><input id="ap" type="password"><button class="pri" onclick="doLogin()">Log in</button><button class="lnk" onclick="doReset()">Forgot password or new phone? Set up again</button>';
- else{x+='<h4>Photos</h4><small>Add new photos or tap ✕ to remove one.</small><input id="pf" type="file" accept="image/*" multiple onchange="addPhotos(this)"><div class="agrid">'+DATA.photos.map(function(p,i){return '<div><img src="'+esc(LOCAL[p]||p)+'" alt=""><button onclick="rmPhoto('+i+')">✕</button></div>'}).join("")+'</div>'
+ else{x+='<h4>Gold and silver rates</h4><small>Automatic follows the market. Manual shows the rates you type here to every customer until you switch back.</small><label>Rate mode</label><select id="rm"><option value="auto">Automatic (market)</option><option value="manual">Manual (my own rates)</option></select>'+fld("rg","Gold 24K per 10 gm (₹)",isManual()?DATA.manual.gold24:Math.round(ANCHOR.gold24))+fld("rs","Silver 999 per 1 kg (₹)",isManual()?DATA.manual.silver999:Math.round(ANCHOR.silver999))+'<button class="pri" onclick="saveRates()">Save rates</button><h4>Photos</h4><small>Add new photos or tap ✕ to remove one.</small><input id="pf" type="file" accept="image/*" multiple onchange="addPhotos(this)"><div class="agrid">'+DATA.photos.map(function(p,i){return '<div><img src="'+esc(LOCAL[p]||p)+'" alt=""><button onclick="rmPhoto('+i+')">✕</button></div>'}).join("")+'</div>'
   +'<h4>Shop details</h4>'+fld("sA","Address (one line each)",DATA.address,3)+fld("sP","Phone numbers (one per line, first one is used for Call now)",DATA.phones.join("\n"),3)+fld("sW","WhatsApp number",DATA.whatsapp)+fld("sT","Team (one per line, like Owner: Name)",DATA.team.join("\n"),3)+fld("sO","Offer title",DATA.offerTitle)+fld("sB","Offer text",DATA.offerBody)+'<button class="pri" onclick="saveShop()">Save shop details</button>'
   +'<h4>Account</h4><button class="lnk" onclick="chPw()">Change password</button> <button class="lnk" onclick="admClose()">Log out</button>'}
- $("admbox").innerHTML=x+'<div id="amsg"></div>'}
+ $("admbox").innerHTML=x+'<div id="amsg"></div>';if($("rm"))$("rm").value=isManual()?"manual":"auto"}
 async function doSetup(){var u=$("au").value.trim(),p=$("ap").value,t=$("at").value.trim();if(u.length<3||p.length<8||p!=$("ap2").value||t.length<20){say("Username 3+ letters, password 8+ characters (same twice), and paste the token.",1);return}
  say("Checking…");TOK=t;var r=await api("");if(!r.ok){TOK=null;say("GitHub did not accept this token ("+r.status+").",1);return}await seal(p,u,t);admView();say("Ready. You are logged in.")}
 async function doLogin(){var f=JSON.parse(localStorage.getItem("skfail")||"{}");if(f.until>Date.now()){say("Too many tries. Wait 5 minutes.",1);return}
@@ -357,6 +362,10 @@ async function addPhotos(inp){var fs=[].slice.call(inp.files);for(var i=0;i<fs.l
  try{await saveData()}catch(e){say("Could not save list: "+e.message,1);return}applyData();admView();say("Done. Everyone will see the new photos in about 1–2 minutes.")}
 async function rmPhoto(i){if(!confirm("Remove this photo from the website?"))return;var p=DATA.photos[i];DATA.photos.splice(i,1);
  try{await saveData();await del(p)}catch(e){DATA.photos.splice(i,0,p);say("Could not remove: "+e.message,1);return}applyData();admView();say("Removed. It disappears for everyone in about 1–2 minutes.")}
+async function saveRates(){var on=$("rm").value=="manual",g=+digits($("rg").value),s=+digits($("rs").value),old=DATA.manual;
+ if(on&&(g<10000||s<10000)){say("Enter gold per 10 gm and silver per kg (digits only).",1);return}
+ DATA.manual={on:on,gold24:g||(old&&old.gold24)||0,silver999:s||(old&&old.silver999)||0,at:new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+ try{await saveData()}catch(e){DATA.manual=old;say("Could not save: "+e.message,1);return}setAnchor();admView();say(on?"Manual rates saved. Everyone sees them in about 1–2 minutes.":"Back to automatic rates.")}
 async function saveShop(){var ln=function(id){return $(id).value.split("\n").map(function(s){return s.trim()}).filter(Boolean)},ph=ln("sP").map(digits).filter(function(d){return d.length>=10}),wa=digits($("sW").value);
  if(!ph.length||wa.length<10){say("Please enter valid phone and WhatsApp numbers (10 digits).",1);return}
  DATA.address=ln("sA").join("\n");DATA.phones=ph;DATA.whatsapp=wa;DATA.team=ln("sT");DATA.offerTitle=$("sO").value.trim();DATA.offerBody=$("sB").value.trim();
