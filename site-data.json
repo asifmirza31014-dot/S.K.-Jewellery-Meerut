@@ -40,5 +40,11 @@
   "Team: Mohd Sameer"
  ],
  "offerTitle": "Festive offer: 0% making on gold coins",
- "offerBody": "Old gold exchange at 100% value. Ask in store."
+ "offerBody": "Old gold exchange at 100% value. Ask in store.",
+ "manual": {
+  "on": false,
+  "gold24": 127790,
+  "silver999": 1250,
+  "at": "17 Dec 2026, 08:01 pm"
+ }
 }
