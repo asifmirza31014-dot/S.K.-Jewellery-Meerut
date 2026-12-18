@@ -1,4 +1,4 @@
 // DAILY RATES - updated automatically from Goodreturns; you can also edit by hand.
 // gold24    = 24K gold price per 10 gm
 // silver999 = silver 999 price per 1 kg
-window.SK_RATES = { gold24: 127530, silver999: 149272, updated: "18 Dec 2026, 07:24 PM IST" };
+window.SK_RATES = { gold24: 127530, silver999: 149272, updated: "18 Dec 2026, 08:18 PM IST" };
